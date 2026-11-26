@@ -10,7 +10,7 @@ const blogSchema = new Schema<IBlogs>({
         type: String,
         required: true,
     },
-    image: { type: String, required: true },
+    image: { type: String, required: false },
     category: {
         type: String,
         enum: ['coding', 'fitness', 'lifestyle'],
