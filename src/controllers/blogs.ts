@@ -22,7 +22,7 @@ export const addBlogs = async (req: Request, res: Response) => {
         if(userExists.role !== constants.ROLES.ADMIN){
             return validationError(res, 'only admin can add posts')
         }
-        const image = req.files.image ? req.files.image as UploadedFile : "";
+        const image =  req.files.image as UploadedFile;
         let uploadedImageUrl = '';
         if (image) {
             uploadedImageUrl = await utils.uploadToCloudinary(image.tempFilePath);
@@ -32,7 +32,7 @@ export const addBlogs = async (req: Request, res: Response) => {
             title,
             description,
             category,
-            image: uploadedImageUrl,
+            image: image ? uploadedImageUrl : "",
             author: userExists._id,
         });
         await post.save();
