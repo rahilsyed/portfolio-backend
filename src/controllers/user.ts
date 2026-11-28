@@ -40,8 +40,13 @@ export const login = async (req: Request, res: Response) => {
             return notFoundResponse(res, 'Missing required fields');
         }
         const userExists = await User.findOne({ email });
+        const currentUserPassword = userExists.password as string;
         if (!userExists) {
             return validationError(res, 'User doesnot exists');
+        }
+        const isPasswordValid = await bcrypt.compare(password, currentUserPassword)
+        if (!isPasswordValid) {
+            return validationError(res, "Invalid password, Enter valid Password.")
         }
         const token = utils.generateToken(userExists);
         const user = {
