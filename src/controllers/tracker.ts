@@ -51,7 +51,9 @@ export const visitorTracker = async (req: Request, res: Response) => {
         }
 
         const { browserData, screenData, deviceData, websiteData, clientTimestamp } = body;
-
+        if(websiteData.url.includes('localhost')){
+            return validationError(res,'Server running under development mode')
+        }
         const visitor = await Visitor.create({
             ip: getClientIp(req),
             browserData: isPlainObject(browserData) ? browserData : {},
