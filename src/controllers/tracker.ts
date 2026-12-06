@@ -1,11 +1,13 @@
 import { Request, Response } from "express";
 import {
     errorResponse,
+    notFoundResponse,
     successResponse,
     validationError,
 } from "../helpers/api-responses";
 import Visitor from "../models/visitorsData";
 import logging from "../config/logging";
+import utils from "../helpers/utils";
 
 const NAMESPACE = "Tracker";
 
@@ -74,3 +76,19 @@ export const visitorTracker = async (req: Request, res: Response) => {
         return errorResponse(res, error.message);
     }
 };
+
+export const fetchAllVisitorsData = async (req: Request, res: Response) => {
+    try {
+        const userId = utils.getUserId(req);
+        if (!userId) {
+            return validationError(res, 'User Id not found therefore this action cannot be performed')
+        }
+        const fetchedVisitorsData = await Visitor.find();
+        if(!fetchedVisitorsData){
+            return notFoundResponse(res, 'No data found in the data based')
+        }
+        return successResponse(res, 'Visitors data fetched', fetchedVisitorsData);
+    } catch (error: any) {
+        return errorResponse(res, error.message)
+    }
+}
