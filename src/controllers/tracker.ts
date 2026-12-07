@@ -8,6 +8,7 @@ import {
 import Visitor from "../models/visitorsData";
 import logging from "../config/logging";
 import utils from "../helpers/utils";
+import {geoip} from 'geoip-lite'
 
 const NAMESPACE = "Tracker";
 
@@ -54,11 +55,20 @@ export const visitorTracker = async (req: Request, res: Response) => {
         if (websiteData.url.includes('localhost')) {
             return validationError(res, 'Server running under development mode')
         }
+        const ip= getClientIp(req);
+        const geo= geoip.lookup(ip)
         const visitor = await Visitor.create({
-            ip: getClientIp(req),
+            ip,
             browserData: isPlainObject(browserData) ? browserData : {},
             screenData: isPlainObject(screenData) ? screenData : {},
             deviceData: isPlainObject(deviceData) ? deviceData : {},
+            location: {
+                lat: geo.ll[0],
+                long: geo.ll[1],
+                country: geo.country,
+                city: geo.city,
+                region: geo.region
+            },
             websiteData: {
                 ...(isPlainObject(websiteData) ? websiteData : {}),
                 // Server-side headers the browser can't spoof via JS
