@@ -17,6 +17,9 @@ const VisitorDataSchema = new Schema<IVisitorData>({
     ip: {
         type: String
     },
+    location:{
+        type: Object
+    },
     serverTimestamp: {
         type: Date,
         default: Date.now
