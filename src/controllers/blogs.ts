@@ -6,6 +6,7 @@ import Blog from "../models/blog";
 import constants from '../helpers/constants'
 import { UploadedFile } from "express-fileupload";
 import logging from "../config/logging";
+import { blogDataUpdate } from "../interfaces/blog";
 
 
 export const addBlogs = async (req: Request, res: Response) => {
@@ -17,12 +18,12 @@ export const addBlogs = async (req: Request, res: Response) => {
         const userId = utils.getUserId(req);
         const userExists = await User.findOne({ _id: userId });
         if (!userExists) {
-            return notFoundResponse(res, 'User desnot exists in database');
+            return notFoundResponse(res, 'User does not exist in database');
         }
-        if(userExists.role !== constants.ROLES.ADMIN){
+        if (userExists.role !== constants.ROLES.ADMIN) {
             return validationError(res, 'only admin can add posts')
         }
-        const image =  req.files?.image as UploadedFile | undefined;
+        const image = req.files?.image as UploadedFile | undefined;
         let uploadedImageUrl = '';
         if (image) {
             uploadedImageUrl = await utils.uploadToCloudinary(image.tempFilePath);
@@ -32,7 +33,7 @@ export const addBlogs = async (req: Request, res: Response) => {
             title,
             description,
             category,
-            image: uploadedImageUrl ,
+            image: uploadedImageUrl,
             author: userExists._id,
         });
         await post.save();
@@ -44,11 +45,11 @@ export const addBlogs = async (req: Request, res: Response) => {
 }
 
 
-export const getBlogs = async(req:Request, res:Response)=>{
+export const getBlogs = async (req: Request, res: Response) => {
     try {
-        logging.info('get blogs called',`[req]:[${req.ip}]`)
-        const posts = await Blog.find({isDeleted:{$ne:true}}).sort({createdAt:-1}).populate('author', 'fullName');
-        if(!posts){
+        logging.info('get blogs called', `[req]:[${req.ip}]`)
+        const posts = await Blog.find({ isDeleted: { $ne: true } }).sort({ createdAt: -1 }).populate('author', 'fullName');
+        if (!posts) {
             return notFoundResponse(res, 'No Blogs Found');
         }
         return successResponse(res, "All blogs Fetched ", posts);
@@ -56,10 +57,10 @@ export const getBlogs = async(req:Request, res:Response)=>{
         return errorResponse(res, error.message);
     }
 }
-export const getBlog = async(req:Request, res:Response)=>{
+export const getBlog = async (req: Request, res: Response) => {
     try {
         const post = await Blog.findById(req.params.id).populate('author', 'fullName');
-        if(!post){
+        if (!post) {
             return notFoundResponse(res, 'Blog not found');
         }
         return successResponse(res, "All blogs Fetched ", post);
@@ -68,45 +69,48 @@ export const getBlog = async(req:Request, res:Response)=>{
     }
 }
 
-export const deletePost = async(req: Request, res:Response)=>{
+export const deletePost = async (req: Request, res: Response) => {
     try {
         const userId = utils.getUserId(req);
         const userExists = await User.findById(userId);
-        if(!userExists){
+        if (!userExists) {
             return validationError(res, 'User doest not exists in database');
         }
-        if(userExists.role !== constants.ROLES.ADMIN){
+        if (userExists.role !== constants.ROLES.ADMIN) {
             return validationError(res, 'Only admin can delete blogs');
         }
-        
-        const deleteBlog = await Blog.findByIdAndUpdate(req.params.id, {$set:{isDeleted:true}});
+
+        const deleteBlog = await Blog.findByIdAndUpdate(req.params.id, { $set: { isDeleted: true } });
         return successResponse(res, 'Post deleted successfully', deleteBlog);
     } catch (error) {
         return errorResponse(res, error.message);
     }
 }
 
-export const updatePost =async (req:Request, res:Response)=>{
+export const updatePost = async (req: Request, res: Response) => {
     try {
-        const id = req.params.id;
         const userId = utils.getUserId(req);
-        const userExists = await User.findById(userId);
-        if(!userExists){
-            return validationError(res, 'user doesnot exists in DB');
+        const blogId = req.params.id;
+        if (!blogId) {
+            return validationError(res, 'Missing blog Id');
         }
-        if(userExists.role !== constants.ROLES.ADMIN){
-            return validationError(res, 'Only admin can update blogs');
+        if (!userId) {
+            return validationError(res, 'User not authorized');
         }
-        const updatedData = {...req.body}
+        const { title, description, category } = req.body;
+        if (!title && !description && !category) {
+            return validationError(res, 'Please provide at least one field to update');
+        }
+        const dataToUpdate: blogDataUpdate = {};
 
-        if(req.files && req.files.image){
-            let image = req.files.image as UploadedFile;
-            const uploadedImageUrl = await utils.uploadToCloudinary(image.tempFilePath);
-            updatedData.image = uploadedImageUrl;
-        }
+        if (title !== undefined) dataToUpdate.title = title;
+        if (description !== undefined) dataToUpdate.description = description;
+        if (category !== undefined) dataToUpdate.category = category;
 
-        const updatedPost = await Blog.findByIdAndUpdate(id, updatedData, {new:true});
-        return successResponse(res, 'Post updated Successfully', updatedPost);
+        const updatedBlog = await Blog.findByIdAndUpdate(blogId, {
+            $set: dataToUpdate
+        }, { new: true })
+        return successResponse(res, 'Blog Updated Successsfully', updatedBlog);
     } catch (error) {
         return errorResponse(res, error.message);
     }
