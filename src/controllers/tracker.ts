@@ -8,7 +8,7 @@ import {
 import Visitor from "../models/visitorsData";
 import logging from "../config/logging";
 import utils from "../helpers/utils";
-import {geoip} from 'geoip-lite'
+import geoip from "geoip-lite";
 
 const NAMESPACE = "Tracker";
 
@@ -56,7 +56,7 @@ export const visitorTracker = async (req: Request, res: Response) => {
             return validationError(res, 'Server running under development mode')
         }
         const ip= getClientIp(req);
-        const geo= geoip.lookup(ip)
+        var geo= geoip.lookup(ip);
         const visitor = await Visitor.create({
             ip,
             browserData: isPlainObject(browserData) ? browserData : {},
