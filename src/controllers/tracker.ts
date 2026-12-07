@@ -51,8 +51,8 @@ export const visitorTracker = async (req: Request, res: Response) => {
         }
 
         const { browserData, screenData, deviceData, websiteData, clientTimestamp } = body;
-        if(websiteData.url.includes('localhost')){
-            return validationError(res,'Server running under development mode')
+        if (websiteData.url.includes('localhost')) {
+            return validationError(res, 'Server running under development mode')
         }
         const visitor = await Visitor.create({
             ip: getClientIp(req),
@@ -86,11 +86,26 @@ export const fetchAllVisitorsData = async (req: Request, res: Response) => {
             return validationError(res, 'User Id not found therefore this action cannot be performed')
         }
         const fetchedVisitorsData = await Visitor.find();
-        if(!fetchedVisitorsData){
+        if (!fetchedVisitorsData) {
             return notFoundResponse(res, 'No data found in the data based')
         }
         return successResponse(res, 'Visitors data fetched', fetchedVisitorsData);
     } catch (error: any) {
         return errorResponse(res, error.message)
+    }
+}
+
+
+export const deleteVisitorData = async (req: Request, res: Response) => {
+    try {
+        const id = req.params.id;
+        const userId = utils.getUserId(req);
+        if (!id || !userId) {
+            return validationError(res, "Invalid delete request")
+        }
+        const deletedVisitorData = await Visitor.findByIdAndDelete(id);
+        return successResponse(res, 'Visitor data deleted successfully', deletedVisitorData)
+    } catch (error) {
+        return errorResponse(res, error.message);
     }
 }
