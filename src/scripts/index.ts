@@ -39,6 +39,14 @@ const ipsLatLong: Record<string, { lat: string; long: string }> = {
     '13.57.148.235':{
            lat: '37.3388',
         long: '-121.8916'
+    },
+    '37.203.35.129':{
+        lat: '57',
+        long: '25'
+    },
+    '23.106.249.53':{
+        lat:'1.3667',
+        long:'103.8'
     }
 
 }

@@ -110,3 +110,29 @@ export const deleteVisitorData = async (req: Request, res: Response) => {
         return errorResponse(res, error.message);
     }
 }
+
+
+export const updateIp = async (req: Request, res: Response) => {
+    try {
+        const id = req.params.id;
+        const userId = utils.getUserId(req);
+        const { lat, long } = req.body;
+        if (!lat || !long || !id || !userId) {
+            return validationError(res, 'Missing required Fields')
+        }
+        const updateData = Visitor.findByIdAndUpdate(id, {
+            $set: {
+                location: {
+                    lat: lat,
+                    long: long
+                }
+            }
+        }, { new: true });
+        if (!updateData) {
+            return validationError(res, 'Updation Failed: Id not Found')
+        };
+        return successResponse(res, "Ip address addeded Successfully", updateData);
+    } catch (err: any) {
+        return errorResponse(res, err.message)
+    }
+}
