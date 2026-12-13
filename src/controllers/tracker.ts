@@ -120,7 +120,7 @@ export const updateIp = async (req: Request, res: Response) => {
         if (!lat || !long || !id || !userId) {
             return validationError(res, 'Missing required Fields')
         }
-        const updateData = Visitor.findByIdAndUpdate(id, {
+        const updateData = await Visitor.findByIdAndUpdate(id, {
             $set: {
                 location: {
                     lat: lat,
